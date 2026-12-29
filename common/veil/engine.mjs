@@ -1,8 +1,9 @@
 import {MAX_BYTES,looksLikeImage,inspect} from './formats.mjs';
-import {digest,evaluate,renderIcon} from './inference.mjs';
+import {digest,evaluate,renderIcon,MissingModel} from './inference.mjs';
 
 // Serialize inference in one reusable worker. Cached verdicts apply only
 // to display, never to a new upload. No persistent store is used.
+let missing=false;
 let worker,timer,queue=Promise.resolve(),waiting=0,useWindow=false;
 const verdicts=new Map(),pending=new Map();
 function dispose(){worker?.terminate();worker=undefined;clearTimeout(timer);}
@@ -25,6 +26,7 @@ async function infer(data,notify,original){
     handle.onmessageerror=()=>finish(null,null);
     handle.onmessage=({data})=>{
       if(data?.phase){notify?.(data.phase);return;}
+      if(data?.missingModel===true)return finish(new MissingModel());
       if(data?.needsWindow)return finish(null,null);
       if(typeof data?.pass!=='boolean')finish(Error(data?.error||'Incomplete local verdict.'));
       else finish(null,data.pass);
@@ -55,7 +57,19 @@ export async function check(input,{display=false,onPhase}={}){
     if(key && verdicts.has(key))return verdicts.get(key);
     if(key && pending.has(key))return await pending.get(key);
     const original=input instanceof Blob?input:new Blob([bytes]);
-    const work=queue.then(()=>infer(bytes,onPhase,original));
+    const work=queue.then(async()=>{
+      // Remember absent assets within this page, after validating each input.
+      // Never skip an upload check, and recover if a later scan succeeds.
+      if(display&&missing)throw new MissingModel();
+      try{
+        const result=await infer(bytes,onPhase,original);
+        missing=false;
+        return result;
+      }catch(error){
+        missing=error instanceof MissingModel;
+        throw error;
+      }
+    });
     queue=work.catch(()=>{});
     if(key)pending.set(key,work);
     try{
@@ -67,6 +81,14 @@ export async function check(input,{display=false,onPhase}={}){
       return pass;
     }finally{if(key)pending.delete(key);}
   }finally{waiting--;}
+}
+// A missing model is a display decision only. It is never a positive verdict.
+export async function allowDisplay(input){
+  try{return await check(input,{display:true});}
+  catch(error){
+    if(error instanceof MissingModel)return true;
+    throw error;
+  }
 }
 export async function requireUpload(input){
   if(!await check(input))throw Error('Veil blocked this image. Choose a different image.');

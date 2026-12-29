@@ -64,9 +64,9 @@
     try{
       const image=await pixels(el,state.src);
       if(!current())return;
-      const ok=await (await engine()).check(image,{display:true});
+      const visible=await (await engine()).allowDisplay(image);
       if(!current())return;
-      if(ok)el.dataset.veilStatus='pass';
+      if(visible)el.dataset.veilStatus='pass';
       else block(el,state,'blocked');
     }catch{if(current())block(el,state,'unavailable');}
   }

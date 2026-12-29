@@ -36,6 +36,24 @@ export async function init(ort,read){
 import {inspect,dimensions} from './formats.mjs';
 import {fit} from './policy.mjs';
 
+// A host may omit the local runtime. Only a definite absence is optional
+// for display. A timeout, invalid digest or failed scan is a different error.
+export class MissingModel extends Error {
+  constructor(){super('Local image models are not installed. Upload requires a fresh scan.');}
+}
+function absent(response){return response.status===404||response.status===410;}
+async function runtime(){
+  try{return await import('./ort.wasm.bundle.min.mjs');}
+  catch{
+    // Dynamic imports do not expose the HTTP status. Confirm absence only
+    // on the error path, without downloading a second copy of the runtime.
+    const url=new URL('./ort.wasm.bundle.min.mjs',import.meta.url);
+    const response=await fetch(url,{method:'HEAD',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)});
+    if(absent(response))throw new MissingModel();
+    throw Error('Could not load the local ONNX runtime. Reload Veil.');
+  }
+}
+
 let session;
 async function asset(name){
   let response;
@@ -45,6 +63,7 @@ async function asset(name){
     });
     if(response.ok)return new Uint8Array(await response.arrayBuffer());
   }catch{}
+  if(response&&absent(response))throw new MissingModel();
   throw Error('Could not load '+name+' from this site. Reload the page and try again.');
 }
 
@@ -71,10 +90,10 @@ export async function evaluate(bytes,phase=()=>{}){
       phase('Preparing local models');
       if(!globalThis.crypto?.subtle)throw Error('Open Veil on HTTPS or localhost to verify the models.');
       if(typeof WebAssembly==='undefined')throw Error('Enable WebAssembly to check images locally.');
-      const ort=await import('./ort.wasm.bundle.min.mjs').catch(()=>{throw Error('Could not load the local ONNX runtime. Reload Veil.');});
+      const ort=await runtime();
       try{session=await init(ort,asset);}
       catch(error){
-        if(/verification|Could not load/i.test(error.message))throw error;
+        if(error instanceof MissingModel||/verification|Could not load/i.test(error.message))throw error;
         throw Error('Could not start WebAssembly. Try a current browser with WebAssembly SIMD enabled.');
       }
     }
