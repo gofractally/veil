@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veil · Image check</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="/ui/main.ts"></script>
+</head>
+<body>
+<header>
+  <span class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#4b45e5" d="M1 6h11l10 21-5 10L1 6Z"/><path fill="#9190ff" d="M28 6h11L23 37H12z"/><path fill="#3331bf" d="m17.5 26 5.5 11H12z"/></svg>Veil</span>
+  <span class="local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 6 5 9 8 11 3-2 8-5 8-11V5Z"/><path d="m8.5 11.5 2.6 2.6 4.7-5"/></svg>On-device only</span>
+</header>
+<main>
+  <h1>Check an image</h1>
+  <p class="intro">Screen for nudity before sharing. Your images stay on this device.</p>
+  <section id="drop" aria-label="Choose images">
+    <svg class="art" viewBox="0 0 160 120" aria-hidden="true">
+      <defs><linearGradient id="sky" x2="0.7" y2="1"><stop stop-color="#a6a5ff"/><stop offset="1" stop-color="#e1e2ff"/></linearGradient><linearGradient id="hill" x2="1" y2=".3"><stop stop-color="#5a51ef"/><stop offset="1" stop-color="#9188ff"/></linearGradient><clipPath id="frame"><rect x="41" y="26" width="84" height="63" rx="7"/></clipPath></defs>
+      <g transform="rotate(-14 64 52)"><rect x="25" y="17" width="92" height="72" rx="11" fill="#d5d5ff" stroke="white" stroke-width="4"/><path fill="#acaaff" d="m28 53 17-19 35 41H28z"/></g>
+      <g transform="rotate(8 83 58)"><rect x="36" y="21" width="94" height="73" rx="11" fill="white"/><g clip-path="url(#frame)"><rect x="41" y="26" width="84" height="63" fill="url(#sky)"/><circle cx="102" cy="43" r="8" fill="#fff8d5"/><path d="m34 82 33-36q4-4 8 0l39 44H34" fill="url(#hill)"/><path d="m64 94 41-35q4-3 8 0l25 23v18" fill="#7569f4"/></g></g>
+      <circle cx="118" cy="86" r="19" fill="#3936c7" stroke="#fff" stroke-width="4"/><path stroke="#fff" stroke-linejoin="round" stroke-width="3" fill="none" stroke-linecap="round" d="m111 86 5 5 9-10"/>
+    </svg>
+    <h2>Drop images here</h2>
+    <p>or paste from your clipboard</p>
+    <button id="choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Choose images</button>
+    <input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+    <small>JPEG, PNG, WebP or still GIF · Up to 16 MiB each</small>
+  </section>
+  <section id="results" hidden>
+    <div class="row"><h2>Results</h2><button id="clear">Clear all</button></div>
+    <ul id="list" aria-live="polite" aria-relevant="additions text"></ul>
+  </section>
+  <p class="foot">NudeNet and Marqo both check each image. Automated checks can make mistakes.</p>
+</main>
+</body></html>
