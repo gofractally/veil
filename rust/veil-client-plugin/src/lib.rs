@@ -55,7 +55,7 @@ async fn dispatch(m: pcp::Incoming) -> Result<Vec<u8>> {
 }
 
 pcp::export! {
-    contract: 2,
+    contract: 4,
     interfaces: [interface::api::Tag],
     tables: [],
     dispatch: |m: pcp::Incoming| async move { dispatch(m).await },
